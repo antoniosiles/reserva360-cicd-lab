@@ -71,6 +71,11 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: reserva360-Build
+          path: dist/
       - name: Instalar Chromium
         run: npx playwright install --with-deps chromium
       - name: Run UI tests
@@ -80,6 +85,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
-          path: playwright-report/test-results/
+          path: |
+            playwright-report/
+            test-results/
           if-no-files-found: ignore
           retention-days: 5
