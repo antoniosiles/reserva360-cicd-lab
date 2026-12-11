@@ -36,3 +36,50 @@ jobs:
         with:
           name: reserva360-Build
           path: dist/
+          
+  unit-tests:
+    name: Run unit tests
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run test:unit
+      
+  api-tests:
+    name: Run API tests
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run test:api
+      
+  ui-tests:
+    name: Run UI tests
+    needs: [unit-tests, api-tests]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Instalar Chronium
+        run: npx playwright install --with-deps chromium
+      - name: Run UI tests
+        run: npm run test:ui
+      - name: Publicar reporte de Playwright
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/test-results/
+            if-no-files-found: ignore
+            retention-days: 5
